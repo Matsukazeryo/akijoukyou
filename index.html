@@ -5,109 +5,362 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>入退室管理（クラウド版）</title>
     <style>
-        body {
-            font-family: sans-serif;
-            text-align: center;
-            margin: 0;
-            padding: 20px;
-            transition: background-color 0.5s ease;
+        :root {
+            --bg-start: #f5f8ff;
+            --bg-end: #eef6ef;
+            --surface: rgba(255, 255, 255, 0.88);
+            --surface-strong: rgba(255, 255, 255, 0.96);
+            --text-main: #162032;
+            --text-sub: #5b6476;
+            --line: rgba(22, 32, 50, 0.12);
+            --shadow: 0 18px 40px rgba(20, 35, 70, 0.12);
+            --accent: #2e7d32;
+            --accent-soft: rgba(46, 125, 50, 0.14);
+            --button-primary: #0b63f6;
+            --button-secondary: #ee8c1c;
         }
-        body.vacant-bg { background-color: #e8f5e9; }
-        body.occupied-bg { background-color: #ffebee; }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", sans-serif;
+            color: var(--text-main);
+            background:
+                radial-gradient(circle at top left, rgba(255, 255, 255, 0.9), transparent 36%),
+                linear-gradient(180deg, var(--bg-start), var(--bg-end));
+            transition: background 0.45s ease;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: auto -12vw -14vh auto;
+            width: 44vw;
+            height: 44vw;
+            min-width: 240px;
+            min-height: 240px;
+            border-radius: 50%;
+            background: var(--accent-soft);
+            filter: blur(10px);
+            pointer-events: none;
+        }
+
+        body.vacant-bg {
+            --bg-start: #f5f8ff;
+            --bg-end: #ecf8ee;
+            --accent: #2e7d32;
+            --accent-soft: rgba(46, 125, 50, 0.16);
+        }
+
+        body.occupied-bg {
+            --bg-start: #fff7f1;
+            --bg-end: #fff0f0;
+            --accent: #c62828;
+            --accent-soft: rgba(198, 40, 40, 0.16);
+        }
+
+        .app-shell {
+            width: min(100%, 960px);
+            margin: 0 auto;
+            padding: clamp(16px, 3vw, 32px);
+            display: grid;
+            gap: 18px;
+        }
+
+        .hero-card,
+        .card {
+            background: var(--surface);
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(14px);
+        }
+
+        .hero-card {
+            padding: clamp(20px, 4vw, 32px);
+        }
+
+        .status-row {
+            display: grid;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .status-icon {
+            width: 72px;
+            height: 72px;
+            border-radius: 22px;
+            display: grid;
+            place-items: center;
+            font-size: 2rem;
+            background: var(--accent-soft);
+        }
 
         #statusText {
-            font-size: 4em;
-            font-weight: bold;
-            margin-top: 10px;
-            margin-bottom: 30px;
+            margin: 0;
+            font-size: clamp(2.4rem, 9vw, 4.5rem);
+            line-height: 1;
+            font-weight: 800;
+            letter-spacing: -0.04em;
         }
-        .vacant-text { color: #2e7d32; }
-        .occupied-text { color: #c62828; }
-        
-        .input-area { margin-bottom: 30px; }
-        input[type="text"] {
-            font-size: 1.5em;
-            padding: 15px;
-            margin: 10px 0;
-            width: 90%;
-            max-width: 400px;
-            border: 2px solid #ccc;
-            border-radius: 8px;
-        }
-        input:disabled { background-color: #e0e0e0; color: #666; }
 
-        .button-area {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 20px;
+        .vacant-text {
+            color: #2e7d32;
         }
-        button {
-            font-size: 4em;
-            font-weight: bold;
-            padding: 40px 20px;
+
+        .occupied-text {
+            color: #c62828;
+        }
+
+        .content-grid {
+            display: grid;
+            gap: 18px;
+        }
+
+        .card {
+            padding: clamp(18px, 4vw, 28px);
+        }
+
+        .card h2 {
+            margin: 0 0 8px;
+            font-size: 1.3rem;
+        }
+
+        .form-card {
+            display: grid;
+            gap: 18px;
+        }
+
+        .field-group {
+            display: grid;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.95rem;
+            font-weight: 700;
+        }
+
+        input[type="text"],
+        textarea {
             width: 100%;
-            max-width: 500px;
+            border: 1px solid var(--line);
+            border-radius: 16px;
+            background: var(--surface-strong);
+            color: var(--text-main);
+            padding: 16px 18px;
+            font-size: 16px;
+            line-height: 1.5;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+
+        textarea {
+            min-height: 120px;
+            resize: vertical;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 4px var(--accent-soft);
+        }
+
+        input:disabled {
+            background-color: #eef1f5;
+            color: #556070;
+        }
+
+        .button-row {
+            display: grid;
+            gap: 12px;
+        }
+
+        button {
+            width: 100%;
             border: none;
             border-radius: 20px;
+            color: #ffffff;
+            padding: 18px 20px;
+            min-height: 88px;
+            text-align: left;
             cursor: pointer;
-            color: white;
-            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
-            transition: 0.2s;
+            box-shadow: 0 14px 26px rgba(10, 42, 90, 0.16);
+            transition: transform 0.16s ease, box-shadow 0.16s ease, opacity 0.16s ease;
+            display: grid;
+            gap: 4px;
+            align-content: center;
         }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 18px 30px rgba(10, 42, 90, 0.2);
+        }
+
         button:active {
-            transform: translateY(5px);
-            box-shadow: 0 5px 10px rgba(0,0,0,0.2);
+            transform: translateY(1px);
+            box-shadow: 0 8px 18px rgba(10, 42, 90, 0.18);
         }
-        #enterBtn { background-color: #007bff; }
-        #exitBtn { background-color: #ff9800; }
-        
+
+        button:focus-visible {
+            outline: 3px solid rgba(11, 99, 246, 0.24);
+            outline-offset: 3px;
+        }
+
+        #enterBtn {
+            background: linear-gradient(135deg, #0b63f6, #2a8cff);
+        }
+
+        #exitBtn {
+            background: linear-gradient(135deg, #f28d22, #ffb347);
+        }
+
         button:disabled {
-            background-color: #cccccc;
             cursor: not-allowed;
+            opacity: 0.5;
             box-shadow: none;
             transform: none;
         }
 
-        .info-area {
-            margin-top: 30px;
-            font-size: 1.5em;
-            background: white;
-            padding: 20px;
-            border-radius: 10px;
-            display: inline-block;
-            width: 90%;
-            max-width: 400px;
-            text-align: left;
-            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        .button-label {
+            font-size: clamp(1.5rem, 4.8vw, 2rem);
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .info-card {
+            display: grid;
+            gap: 18px;
+        }
+
+        .info-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .info-item {
+            padding: 16px 18px;
+            border-radius: 18px;
+            background: rgba(255, 255, 255, 0.7);
+            border: 1px solid rgba(22, 32, 50, 0.08);
+            display: grid;
+            gap: 6px;
+        }
+
+        .info-label {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+        }
+
+        .info-item strong {
+            font-size: 1.15rem;
+            line-height: 1.5;
+            word-break: break-word;
+        }
+
+        @media (min-width: 760px) {
+            .status-row {
+                grid-template-columns: auto 1fr;
+            }
+
+            .content-grid {
+                grid-template-columns: minmax(0, 1.3fr) minmax(280px, 0.9fr);
+                align-items: start;
+            }
+
+            .button-row {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 520px) {
+            .app-shell {
+                padding: 14px;
+            }
+
+            .hero-card,
+            .card {
+                border-radius: 22px;
+            }
+
+            .status-icon {
+                width: 64px;
+                height: 64px;
+                border-radius: 20px;
+            }
+
+            button {
+                min-height: 82px;
+                padding: 16px 18px;
+            }
         }
     </style>
 </head>
 <body class="vacant-bg">
+    <main class="app-shell">
+        <section class="hero-card" aria-live="polite">
+            <div class="status-row">
+                <div class="status-icon" id="statusIcon" aria-hidden="true">🟢</div>
+                <div>
+                    <h1 id="statusText" class="vacant-text">空室</h1>
+                </div>
+            </div>
+        </section>
 
-    <div id="statusText" class="vacant-text">🟢 空室</div>
+        <section class="content-grid">
+            <section class="card form-card">
+                <h2>記録</h2>
 
-    <div class="input-area">
-        <input type="text" id="userName" placeholder="名前を入力"><br>
-        <input type="text" id="userNote" placeholder="備考欄（入室後も変更可）">
-    </div>
+                <div class="field-group">
+                    <label for="userName">名前（任意）</label>
+                    <input type="text" id="userName" autocomplete="name">
+                </div>
 
-    <div class="button-area">
-        <button id="enterBtn">入室する</button>
-        <button id="exitBtn" disabled>退室する</button>
-    </div>
+                <div class="field-group">
+                    <label for="userNote">備考</label>
+                    <textarea id="userNote"></textarea>
+                </div>
 
-    <div class="info-area">
-        <strong>【現在の利用者】</strong><br>
-        名前：<span id="displayName">--</span><br>
-        備考：<span id="displayNote">--</span>
-    </div>
+                <div class="button-row">
+                    <button id="enterBtn" type="button">
+                        <span class="button-label">入室</span>
+                    </button>
+                    <button id="exitBtn" type="button" disabled>
+                        <span class="button-label">退室</span>
+                    </button>
+                </div>
+            </section>
+
+            <aside class="card info-card">
+                <h2>現在</h2>
+
+                <div class="info-list">
+                    <div class="info-item">
+                        <span class="info-label">ステータス</span>
+                        <strong id="displayState">空室</strong>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">利用者</span>
+                        <strong id="displayName">--</strong>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">備考</span>
+                        <strong id="displayNote">--</strong>
+                    </div>
+                </div>
+
+            </aside>
+        </section>
+    </main>
 
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js";
         import { getDatabase, ref, set, onValue, update } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-database.js";
 
-        // 教えていただいたFirebaseの設定
         const firebaseConfig = {
             apiKey: "AIzaSyDLPYjaiyuiL9lL0oekQNJVpqfyz6T2xb0",
             authDomain: "akijoukyou2.firebaseapp.com",
@@ -118,81 +371,131 @@
             appId: "1:266752275332:web:afa007ef143d620be563d1"
         };
 
-        // Firebaseの起動
         const app = initializeApp(firebaseConfig);
         const db = getDatabase(app);
-        
-        // データベース内の「room/status」という場所にデータを保存・取得する設定
-        const roomRef = ref(db, 'room/status');
+        const roomRef = ref(db, "room/status");
+        const url = new URL(window.location.href);
+        const pendingNfcAction = url.searchParams.get("nfc");
+        const pendingNfcName = (url.searchParams.get("name") || "").trim();
+        const pendingNfcNote = (url.searchParams.get("note") || "").trim();
 
         const statusText = document.getElementById("statusText");
+        const statusIcon = document.getElementById("statusIcon");
         const enterBtn = document.getElementById("enterBtn");
         const exitBtn = document.getElementById("exitBtn");
         const userNameInput = document.getElementById("userName");
         const userNoteInput = document.getElementById("userNote");
+        const displayState = document.getElementById("displayState");
         const displayName = document.getElementById("displayName");
         const displayNote = document.getElementById("displayNote");
 
-        // データベースの値が変わった時に自動で画面を更新する
-        onValue(roomRef, (snapshot) => {
-            const data = snapshot.val() || { state: 'vacant', name: '', note: '' };
+        let noteSaveTimer = null;
+        let nfcActionHandled = false;
 
-            if (data.state === 'occupied') {
+        function writeRoomState(nextState, name = "", note = "") {
+            set(roomRef, {
+                state: nextState,
+                name,
+                note
+            });
+        }
+
+        function clearNfcParams() {
+            url.searchParams.delete("nfc");
+            url.searchParams.delete("name");
+            url.searchParams.delete("note");
+            history.replaceState({}, document.title, `${url.pathname}${url.search}${url.hash}`);
+        }
+
+        function handleNfcAction(currentData) {
+            if (nfcActionHandled || !pendingNfcAction) {
+                return;
+            }
+
+            nfcActionHandled = true;
+
+            if (pendingNfcAction === "enter") {
+                writeRoomState("occupied", pendingNfcName, pendingNfcNote);
+                clearNfcParams();
+                return;
+            }
+
+            if (pendingNfcAction === "exit") {
+                writeRoomState("vacant");
+                clearNfcParams();
+                return;
+            }
+
+            if (pendingNfcAction === "toggle") {
+                if (currentData.state === "occupied") {
+                    writeRoomState("vacant");
+                } else {
+                    writeRoomState("occupied", pendingNfcName, pendingNfcNote);
+                }
+                clearNfcParams();
+                return;
+            }
+        }
+
+        onValue(roomRef, (snapshot) => {
+            const data = snapshot.val() || { state: "vacant", name: "", note: "" };
+            const noteText = data.note ? data.note : "なし";
+
+            if (data.state === "occupied") {
                 document.body.className = "occupied-bg";
-                statusText.textContent = "🔴 使用中";
+                statusIcon.textContent = "🔴";
+                statusText.textContent = "使用中";
                 statusText.className = "occupied-text";
-                displayName.textContent = data.name;
-                displayNote.textContent = data.note || "なし";
-                
-                userNameInput.value = data.name; // 他の画面でも名前を表示
+
+                displayState.textContent = "使用中";
+                displayName.textContent = data.name || "未入力";
+                displayNote.textContent = noteText;
+
+                userNameInput.value = data.name || "";
+                userNoteInput.value = data.note || "";
                 userNameInput.disabled = true;
                 enterBtn.disabled = true;
                 exitBtn.disabled = false;
             } else {
                 document.body.className = "vacant-bg";
-                statusText.textContent = "🟢 空室";
+                statusIcon.textContent = "🟢";
+                statusText.textContent = "空室";
                 statusText.className = "vacant-text";
+
+                displayState.textContent = "空室";
                 displayName.textContent = "--";
                 displayNote.textContent = "--";
-                
+
                 userNameInput.value = "";
                 userNoteInput.value = "";
                 userNameInput.disabled = false;
                 enterBtn.disabled = false;
                 exitBtn.disabled = true;
             }
+
+            handleNfcAction(data);
         });
 
-        // 入室ボタン
-        enterBtn.addEventListener('click', () => {
+        enterBtn.addEventListener("click", () => {
             const name = userNameInput.value.trim();
-            if (name === "") {
-                alert("名前を入力してください！");
+
+            writeRoomState("occupied", name, userNoteInput.value.trim());
+        });
+
+        exitBtn.addEventListener("click", () => {
+            writeRoomState("vacant");
+        });
+
+        userNoteInput.addEventListener("input", () => {
+            if (!enterBtn.disabled) {
                 return;
             }
-            set(roomRef, {
-                state: 'occupied',
-                name: name,
-                note: userNoteInput.value
-            });
-        });
 
-        // 退室ボタン
-        exitBtn.addEventListener('click', () => {
-            set(roomRef, {
-                state: 'vacant',
-                name: '',
-                note: ''
-            });
-        });
-
-        // 備考欄の更新
-        userNoteInput.addEventListener('change', () => {
-            if (enterBtn.disabled) {
-                update(roomRef, { note: userNoteInput.value });
-            }
+            clearTimeout(noteSaveTimer);
+            noteSaveTimer = setTimeout(() => {
+                update(roomRef, { note: userNoteInput.value.trim() });
+            }, 300);
         });
     </script>
-
 </body>
 </html>
